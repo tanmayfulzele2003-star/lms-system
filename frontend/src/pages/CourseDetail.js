@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import courseService from '../services/courseService';
 import enrollmentService from '../services/enrollmentService';
 import authService from '../services/authService';
@@ -7,6 +7,7 @@ import { toast } from 'react-toastify';
 
 function CourseDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const [course, setCourse] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -34,6 +35,18 @@ function CourseDetail() {
     } catch (error) {
       console.log('Error loading lessons');
     }
+  };
+
+  const handleLessonClick = () => {
+    if (!user) {
+      toast.info('Please login to view lessons');
+      return;
+    }
+    if (user.role !== 'STUDENT') {
+      toast.info('Log in as a student to view lesson content');
+      return;
+    }
+    navigate(`/student/courses/${id}/lessons`);
   };
 
   const handleEnroll = async () => {
@@ -93,7 +106,12 @@ function CourseDetail() {
             </h2>
             <div className="space-y-2">
               {lessons.map((lesson, index) => (
-                <div key={lesson.id} className="flex items-center gap-4 p-4 bg-light rounded-xl">
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={handleLessonClick}
+                  className="w-full flex items-center gap-4 p-4 bg-light rounded-xl text-left hover:bg-light/70 transition-colors cursor-pointer"
+                >
                   <span className="w-8 h-8 bg-primary text-white rounded-lg flex items-center justify-center text-xs font-medium shrink-0">
                     {index + 1}
                   </span>
@@ -101,7 +119,7 @@ function CourseDetail() {
                     <p className="text-sm font-medium text-primary">{lesson.lessonTitle}</p>
                     <p className="text-xs text-muted mt-0.5">{lesson.description}</p>
                   </div>
-                </div>
+                </button>
               ))}
               {lessons.length === 0 && (
                 <p className="text-sm text-muted py-4">No lessons added yet.</p>
